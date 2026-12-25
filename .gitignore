@@ -2,4 +2,6 @@ src/debug
 src/release
 *~
 *.bak
-TAGS
+GPATH
+GRTAGS
+GTAGS

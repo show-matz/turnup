@@ -1,5 +1,7 @@
 # make MAJOR_VER=0 MINOR_VER=856 DRAFT_LV=0 clean release-build
 
+.PHONY: tags
+
 DEFINES = 
 
 #DEFINES += -DKLUDGE_4_CYGWIN
@@ -124,7 +126,7 @@ OBJS +=	$(TARGETDIR)/CRC64.o					\
 all:
 	make build
 	make versionlog
-	make TAGS
+	make tags
 
 build:
 	$(MAKE) BUILD_MODE=debug    build-imp
@@ -157,8 +159,12 @@ $(TARGETDIR)/%.chk: %.cxx
 versionlog:
 	cd .. ; git log --pretty=oneline | perl -pe 's/^[a-z0-9]+ (.+)/\1/' > ./gitversion.log
 
-TAGS: *.hxx *.cxx
-	etags *.[hc]xx
+tags:
+	@if test -f GTAGS; then \
+		global -u; \
+	else \
+		gtags; \
+	fi
 
 depend:
 	makedepend -Y -fmakefile `ls *.[hc]xx` 1> /dev/null 2> /dev/null
@@ -186,6 +192,9 @@ clean-imp:
 	rm -f $(TARGETDIR)/*.o
 	rm -f $(TARGETDIR)/$(TARGET)$(TARGET_SUFFIX)
 	rm -f *~
+	rm -f GRTAGS
+	rm -f GPATH
+	rm -f GTAGS
 
 # for flymake
 check-syntax:
